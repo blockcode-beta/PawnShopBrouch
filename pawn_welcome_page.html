@@ -1,0 +1,1140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pawn Protocol — NFT-Backed Lending on TON</title>
+  <meta name="description" content="Pawn Protocol is an NFT-backed lending protocol on TON. Unlock liquidity without selling your NFTs, with escrowed collateral, borrower-set terms, lender offers, and transparent on-chain settlement." />
+  <style>
+    :root {
+      --bg: #0a0908;
+      --panel: rgba(20, 16, 12, 0.82);
+      --panel-2: rgba(29, 22, 16, 0.9);
+      --line: rgba(255,255,255,0.09);
+      --line-strong: rgba(255,255,255,0.16);
+      --text: #f5efe7;
+      --muted: rgba(245,239,231,0.68);
+      --soft: rgba(245,239,231,0.42);
+      --accent: #f0a050;
+      --accent-2: #ffd3a4;
+      --green: #84e1a2;
+      --shadow: 0 24px 80px rgba(0,0,0,0.42);
+      --radius: 22px;
+      --radius-sm: 16px;
+      --max: 1200px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(240,160,80,0.12), transparent 28%),
+        radial-gradient(circle at 80% 20%, rgba(240,160,80,0.08), transparent 22%),
+        linear-gradient(180deg, #120d09 0%, #0b0908 38%, #090807 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.5), transparent 80%);
+      opacity: 0.35;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(var(--max), calc(100% - 32px)); margin: 0 auto; }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(20px);
+      background: rgba(10, 9, 8, 0.72);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-size: 20px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--line);
+    }
+
+    .lang-btn {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px 11px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      color: var(--muted);
+      background: transparent;
+      transition: .18s ease;
+    }
+
+    .lang-btn.active {
+      background: rgba(240,160,80,0.16);
+      color: var(--accent-2);
+      box-shadow: inset 0 0 0 1px rgba(240,160,80,0.18);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .cta, .ghost {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      font: inherit;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 20px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #f7b16a 0%, #eb9745 100%);
+      color: #1c1208;
+      font-weight: 800;
+      box-shadow: 0 12px 36px rgba(240,160,80,0.28);
+    }
+
+    .cta:hover { transform: translateY(-1px); }
+
+    .ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 20px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .ghost:hover { border-color: var(--line-strong); }
+
+    .hero {
+      position: relative;
+      padding: 74px 0 34px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      background: rgba(240,160,80,0.10);
+      border: 1px solid rgba(240,160,80,0.20);
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(42px, 7vw, 78px);
+      line-height: 0.96;
+      letter-spacing: -0.055em;
+      max-width: 10ch;
+    }
+
+    .hero-copy p {
+      margin: 20px 0 0;
+      font-size: 18px;
+      line-height: 1.75;
+      color: var(--muted);
+      max-width: 62ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .hero-points {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .mini-card {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .mini-card b {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .mini-card span {
+      color: var(--soft);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .hero-panel {
+      background: linear-gradient(180deg, rgba(24,19,14,0.92), rgba(16,13,10,0.92));
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-panel::after {
+      content: "";
+      position: absolute;
+      inset: auto -10% -25% auto;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(240,160,80,0.18), transparent 68%);
+      pointer-events: none;
+    }
+
+    .stack {
+      display: grid;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel-card {
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .panel-card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .panel-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .pill {
+      padding: 8px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-2);
+      background: rgba(240,160,80,0.08);
+      border: 1px solid rgba(240,160,80,0.18);
+    }
+
+    section { padding: 34px 0; }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(28px, 3.8vw, 46px);
+      line-height: 1;
+      letter-spacing: -0.05em;
+    }
+
+    .section-head p {
+      margin: 0;
+      max-width: 56ch;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .grid-3, .grid-4, .pricing-grid, .faq-grid, .links-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .pricing-grid { grid-template-columns: 1.1fr .9fr; }
+    .faq-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .links-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      letter-spacing: -0.03em;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.72;
+      font-size: 15px;
+    }
+
+    .resource-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      color: var(--accent-2);
+      font-weight: 800;
+    }
+
+    .metric {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: space-between;
+      min-height: 180px;
+    }
+
+    .metric .num {
+      font-size: 42px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -0.06em;
+    }
+
+    .metric .label {
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--soft);
+      font-weight: 700;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .step {
+      position: relative;
+      padding: 22px;
+      border-radius: 22px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+    }
+
+    .step-no {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+      background: rgba(240,160,80,0.12);
+      color: var(--accent-2);
+      border: 1px solid rgba(240,160,80,0.24);
+      font-weight: 900;
+    }
+
+    .step h3 { margin: 0 0 8px; font-size: 18px; }
+    .step p { margin: 0; color: var(--muted); line-height: 1.65; font-size: 14px; }
+
+    .list {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .list-item {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 12px;
+      align-items: start;
+      color: var(--muted);
+      line-height: 1.72;
+      font-size: 15px;
+    }
+
+    .list-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--green);
+      background: rgba(132,225,162,0.10);
+      border: 1px solid rgba(132,225,162,0.16);
+      font-weight: 900;
+    }
+
+    .price-card {
+      padding: 26px;
+      border-radius: 26px;
+      background:
+        linear-gradient(180deg, rgba(240,160,80,0.12), rgba(240,160,80,0.04)),
+        rgba(24,18,13,0.94);
+      border: 1px solid rgba(240,160,80,0.22);
+      box-shadow: var(--shadow);
+    }
+
+    .price-card .tag {
+      display: inline-flex;
+      padding: 8px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(240,160,80,0.2);
+      background: rgba(240,160,80,0.1);
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 14px;
+    }
+
+    .price {
+      display: flex;
+      align-items: end;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .price strong {
+      font-size: clamp(50px, 8vw, 78px);
+      line-height: 0.9;
+      letter-spacing: -0.07em;
+    }
+
+    .price span {
+      color: var(--muted);
+      font-size: 16px;
+      padding-bottom: 10px;
+    }
+
+    .price-note {
+      color: var(--muted);
+      line-height: 1.72;
+      margin-bottom: 20px;
+      font-size: 15px;
+    }
+
+    .pricing-list { display: grid; gap: 10px; }
+
+    .pricing-line {
+      display: flex;
+      gap: 12px;
+      align-items: start;
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.65;
+      padding: 10px 0;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .faq-item {
+      padding: 20px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .faq-item h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
+    .faq-item p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.72;
+      font-size: 14px;
+    }
+
+    .final-cta {
+      padding: 28px;
+      border-radius: 30px;
+      background:
+        radial-gradient(circle at top right, rgba(240,160,80,0.16), transparent 25%),
+        linear-gradient(180deg, rgba(28,22,17,0.98), rgba(16,13,11,0.98));
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .final-cta h2 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 48px);
+      line-height: 1;
+      letter-spacing: -0.05em;
+    }
+
+    .final-cta p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.72;
+      max-width: 58ch;
+    }
+
+    footer {
+      padding: 24px 0 42px;
+      color: var(--soft);
+      font-size: 13px;
+    }
+
+    .footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    [data-reveal] {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity .55s ease, transform .55s ease;
+    }
+
+    [data-reveal].visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1080px) {
+      .hero-grid,
+      .pricing-grid,
+      .flow,
+      .grid-3,
+      .grid-4,
+      .faq-grid,
+      .links-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .hero-grid { grid-template-columns: 1fr; }
+      h1 { max-width: 12ch; }
+      .final-cta { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (max-width: 760px) {
+      .wrap { width: min(var(--max), calc(100% - 20px)); }
+      .nav-inner { padding: 12px 0; align-items: flex-start; }
+      .nav-links { display: none; }
+      .nav-right { width: 100%; justify-content: space-between; }
+      .hero { padding-top: 44px; }
+      .hero-points,
+      .grid-3,
+      .grid-4,
+      .pricing-grid,
+      .faq-grid,
+      .flow,
+      .links-grid { grid-template-columns: 1fr; }
+      h1 { font-size: clamp(36px, 12vw, 58px); }
+      .hero-copy p { font-size: 16px; }
+      .card, .price-card, .step, .hero-panel, .final-cta { padding: 18px; border-radius: 20px; }
+      .hero-actions { flex-direction: column; }
+      .hero-actions a, .hero-actions button, .final-cta a { width: 100%; }
+      .section-head { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">Pawn Protocol</a>
+      <div class="nav-links">
+        <a href="#problem" data-i18n="nav_problem">Problem</a>
+        <a href="#how" data-i18n="nav_how">How it works</a>
+        <a href="#resources" data-i18n="nav_resources">Resources</a>
+        <a href="#pricing" data-i18n="nav_fees">Fees</a>
+        <a href="#faq" data-i18n="nav_faq">FAQ</a>
+      </div>
+      <div class="nav-right">
+        <div class="lang-switch" aria-label="Language switcher">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="ru">RU</button>
+          <button class="lang-btn" data-lang="zh">中文</button>
+        </div>
+        <a class="cta" href="https://pawn.holypepe.xyz" target="_blank" rel="noreferrer" data-i18n="launch_app">Launch App</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy" data-reveal>
+          <div class="eyebrow" data-i18n="eyebrow">NFT-backed lending on TON</div>
+          <h1 data-i18n="hero_title">Unlock liquidity. Keep your NFT upside.</h1>
+          <p data-i18n="hero_text">Pawn Protocol lets NFT holders borrow against their collateral instead of selling into weakness. Borrowers post an NFT into on-chain escrow, set terms, receive lender funding, and reclaim the asset after repayment. Lenders deploy capital into short-duration, collateral-backed positions with transparent settlement logic.</p>
+          <div class="hero-actions">
+            <a class="cta" href="https://pawn.holypepe.xyz" target="_blank" rel="noreferrer" data-i18n="hero_cta_primary">Go to pawn.holypepe.xyz</a>
+            <a class="ghost" href="#pricing" data-i18n="hero_cta_secondary">View fee model</a>
+          </div>
+          <div class="hero-points">
+            <div class="mini-card">
+              <b data-i18n="point1_title">Escrowed collateral</b>
+              <span data-i18n="point1_text">NFTs are locked in protocol escrow during the loan lifecycle.</span>
+            </div>
+            <div class="mini-card">
+              <b data-i18n="point2_title">Borrower-set terms</b>
+              <span data-i18n="point2_text">Create listings with principal, max repayment, duration, and interest mode.</span>
+            </div>
+            <div class="mini-card">
+              <b data-i18n="point3_title">Offer-driven funding</b>
+              <span data-i18n="point3_text">Fund directly or negotiate through lender offers with expiry windows.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-panel" data-reveal>
+          <div class="stack">
+            <div class="panel-card">
+              <h3 data-i18n="borrowers_title">For borrowers</h3>
+              <p data-i18n="borrowers_text">Monetize NFT inventory without exiting the collection. Use your asset as collateral, keep upside exposure, and regain ownership after repayment.</p>
+            </div>
+            <div class="panel-card">
+              <h3 data-i18n="lenders_title">For lenders</h3>
+              <p data-i18n="lenders_text">Access on-chain, NFT-collateralized loans with borrower-defined or offer-driven terms, visible payoff logic, and overdue liquidation rules.</p>
+            </div>
+            <div class="panel-card">
+              <h3 data-i18n="risk_title">Risk controls</h3>
+              <p data-i18n="risk_text">Collection allowlisting, offer expiry, blocked listing cancellation when offers are still pending, and explicit repay / liquidation flows help reduce coordination risk.</p>
+              <div class="pill-row">
+                <span class="pill" data-i18n="pill1">Whitelisted collections</span>
+                <span class="pill" data-i18n="pill2">Offer expiry</span>
+                <span class="pill" data-i18n="pill3">Repay or liquidate</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="problem">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <div>
+            <h2 data-i18n="problem_title">What problem are we solving?</h2>
+          </div>
+          <p data-i18n="problem_intro">NFT holders often face a bad choice: sell a long-term asset to get short-term liquidity, or sit idle with locked capital. On the other side, lenders want structured yield opportunities with clearly defined collateral and transparent enforcement.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card" data-reveal>
+            <h3 data-i18n="problem1_title">Forced selling destroys upside</h3>
+            <p data-i18n="problem1_text">Borrowers should not have to dump rare assets just to free up working capital, manage treasury, or rotate into other opportunities.</p>
+          </article>
+          <article class="card" data-reveal>
+            <h3 data-i18n="problem2_title">OTC deals are fragmented</h3>
+            <p data-i18n="problem2_text">Manual NFT loans are slow, trust-heavy, and operationally messy. Terms, collateral transfer, repayment, and default handling need standardization.</p>
+          </article>
+          <article class="card" data-reveal>
+            <h3 data-i18n="problem3_title">Lenders need enforceable structure</h3>
+            <p data-i18n="problem3_text">Capital providers need on-chain escrow, explicit deadlines, and deterministic collateral outcomes when repayment does not happen.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="grid-4">
+          <article class="card metric" data-reveal>
+            <div>
+              <div class="label" data-i18n="metric1_label">Borrowers</div>
+              <div class="num" data-i18n="metric1_num">Keep</div>
+            </div>
+            <p data-i18n="metric1_text">Exposure to NFT upside while drawing liquidity against the asset.</p>
+          </article>
+          <article class="card metric" data-reveal>
+            <div>
+              <div class="label" data-i18n="metric2_label">Lenders</div>
+              <div class="num" data-i18n="metric2_num">Earn</div>
+            </div>
+            <p data-i18n="metric2_text">Yield through short-duration, collateral-backed loan positions.</p>
+          </article>
+          <article class="card metric" data-reveal>
+            <div>
+              <div class="label" data-i18n="metric3_label">Protocol</div>
+              <div class="num" data-i18n="metric3_num">Settle</div>
+            </div>
+            <p data-i18n="metric3_text">Repayment, offer cancellation, and liquidation through transparent contract logic.</p>
+          </article>
+          <article class="card metric" data-reveal>
+            <div>
+              <div class="label" data-i18n="metric4_label">Collections</div>
+              <div class="num" data-i18n="metric4_num">Filter</div>
+            </div>
+            <p data-i18n="metric4_text">Collection allowlisting helps restrict protocol scope to assets the market can underwrite.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <div>
+            <h2 data-i18n="how_title">How Pawn Protocol works</h2>
+          </div>
+          <p data-i18n="how_intro">The flow is designed to be simple for users and explicit for markets: escrow first, financing second, repayment or liquidation after.</p>
+        </div>
+
+        <div class="flow">
+          <article class="step" data-reveal>
+            <div class="step-no">1</div>
+            <h3 data-i18n="step1_title">Deposit NFT into escrow</h3>
+            <p data-i18n="step1_text">The borrower transfers an NFT into protocol-controlled escrow, establishing the collateral position before the listing is funded.</p>
+          </article>
+          <article class="step" data-reveal>
+            <div class="step-no">2</div>
+            <h3 data-i18n="step2_title">Create a listing</h3>
+            <p data-i18n="step2_text">Borrowers define desired principal, repayment cap, loan duration, and pricing mode such as fixed or pro-rata interest.</p>
+          </article>
+          <article class="step" data-reveal>
+            <div class="step-no">3</div>
+            <h3 data-i18n="step3_title">Get funded</h3>
+            <p data-i18n="step3_text">Lenders can fund instantly or submit offers. Offers can expire, be accepted by the borrower, or be cancelled for refund by the lender.</p>
+          </article>
+          <article class="step" data-reveal>
+            <div class="step-no">4</div>
+            <h3 data-i18n="step4_title">Repay or liquidate</h3>
+            <p data-i18n="step4_text">On repayment, the borrower reclaims the NFT. If the loan goes overdue, the lender can trigger collateral liquidation and receive the asset.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="resources">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <div>
+            <h2 data-i18n="resources_title">Resources and community</h2>
+          </div>
+          <p data-i18n="resources_intro">Users should be able to verify collateral scope, follow updates, and jump into the app without hunting through separate posts or docs.</p>
+        </div>
+        <div class="links-grid">
+          <article class="card" data-reveal>
+            <h3 data-i18n="resource1_title">Community / News Telegram channel</h3>
+            <p data-i18n="resource1_text">Follow protocol updates, product announcements, and community news in the official Telegram channel.</p>
+            <a class="resource-link" href="https://t.me/smargelet" target="_blank" rel="noreferrer">t.me/smargelet</a>
+          </article>
+          <article class="card" data-reveal>
+            <h3 data-i18n="resource2_title">Allowed collections</h3>
+            <p data-i18n="resource2_text">Review the current list of admitted NFT collections that can be used as protocol collateral.</p>
+            <a class="resource-link" href="https://turquoise-wrong-caribou-710.mypinata.cloud/ipfs/bafkreigbzrkulfvzghvjlg2erjxkfqdqs3f5gs4nire7w6ayt3gfopbtqi" target="_blank" rel="noreferrer" data-i18n="open_collections">Open allowed collections list</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap pricing-grid">
+        <article class="card" data-reveal>
+          <div class="section-head" style="margin-bottom:14px;">
+            <div>
+              <h2 style="font-size:clamp(26px,3vw,40px);" data-i18n="why_title">Why users choose it</h2>
+            </div>
+          </div>
+          <div class="list">
+            <div class="list-item"><div class="list-icon">+</div><div><b data-i18n="why1_bold">Borrow without selling.</b> <span data-i18n="why1_text">NFT holders can access liquidity and still participate in future floor-price appreciation if they repay on time.</span></div></div>
+            <div class="list-item"><div class="list-icon">+</div><div><b data-i18n="why2_bold">Two-sided pricing discovery.</b> <span data-i18n="why2_text">Borrowers can publish terms, while lenders can either take them directly or submit custom offers.</span></div></div>
+            <div class="list-item"><div class="list-icon">+</div><div><b data-i18n="why3_bold">Visible loan lifecycle.</b> <span data-i18n="why3_text">Listings, loans, offers, payoff amounts, and collection-level signals can be surfaced via the protocol API.</span></div></div>
+            <div class="list-item"><div class="list-icon">+</div><div><b data-i18n="why4_bold">Operational guardrails.</b> <span data-i18n="why4_text">Pending offers block premature listing cancellation, and expired offers cannot be accepted.</span></div></div>
+          </div>
+        </article>
+
+        <aside class="price-card" id="pricing" data-reveal>
+          <div class="tag" data-i18n="fees_tag">Protocol fees</div>
+          <div class="price">
+            <strong>10%</strong>
+            <span data-i18n="fees_of_interest">of interest</span>
+          </div>
+          <div class="price-note" data-i18n="fees_note">The welcome-page pricing model presented here is a simple protocol take-rate: Pawn Protocol charges 10% of the interest generated on a loan, while principal remains separate from fee accounting.</div>
+          <div class="pricing-list">
+            <div class="pricing-line"><b data-i18n="fees1_bold">Borrower economics:</b> <span data-i18n="fees1_text">borrower repays principal plus agreed interest according to loan terms.</span></div>
+            <div class="pricing-line"><b data-i18n="fees2_bold">Lender economics:</b> <span data-i18n="fees2_text">lender receives principal back plus net interest after protocol fee extraction.</span></div>
+            <div class="pricing-line"><b data-i18n="fees3_bold">Protocol economics:</b> <span data-i18n="fees3_text">the protocol retains a 10% commission on interest as the service fee.</span></div>
+            <div class="pricing-line"><b data-i18n="fees4_bold">No fluff:</b> <span data-i18n="fees4_text">the landing page positions the fee model in one line, without forcing users through hidden pricing layers.</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <div>
+            <h2 data-i18n="built_title">Built for a stricter lending flow</h2>
+          </div>
+          <p data-i18n="built_intro">The protocol design reflected in your current contract and indexer stack emphasizes clear state transitions, discoverability, and operational guardrails rather than vague peer-to-peer promises.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card" data-reveal>
+            <h3 data-i18n="built1_title">Offer expiry support</h3>
+            <p data-i18n="built1_text">Offers carry expiration timestamps, which prevents stale quotes from being accepted after market conditions change.</p>
+          </article>
+          <article class="card" data-reveal>
+            <h3 data-i18n="built2_title">Collection allowlisting</h3>
+            <p data-i18n="built2_text">The protocol architecture supports admitted collections only, giving you tighter control over market scope and collateral quality.</p>
+          </article>
+          <article class="card" data-reveal>
+            <h3 data-i18n="built3_title">Protocol data surface</h3>
+            <p data-i18n="built3_text">State, listings, loans, offers, NFT metadata, whitelist data, and collection floor data can all be surfaced through the API layer.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <div>
+            <h2>FAQ</h2>
+          </div>
+          <p data-i18n="faq_intro">Simple answers for first-time users landing on the protocol for the first time.</p>
+        </div>
+        <div class="faq-grid">
+          <article class="faq-item" data-reveal>
+            <h3 data-i18n="faq1_title">Do I have to sell my NFT to get liquidity?</h3>
+            <p data-i18n="faq1_text">No. The core product proposition is NFT-backed borrowing. You lock collateral into escrow, receive funding if the listing is matched, and reclaim the asset after repayment.</p>
+          </article>
+          <article class="faq-item" data-reveal>
+            <h3 data-i18n="faq2_title">How does default work?</h3>
+            <p data-i18n="faq2_text">If a loan is overdue, the lender can liquidate and claim the escrowed NFT according to the contract flow.</p>
+          </article>
+          <article class="faq-item" data-reveal>
+            <h3 data-i18n="faq3_title">Can lenders negotiate terms?</h3>
+            <p data-i18n="faq3_text">Yes. The protocol supports direct funding and separate lender offers with custom principal, repayment, duration, and pricing mode.</p>
+          </article>
+          <article class="faq-item" data-reveal>
+            <h3 data-i18n="faq4_title">What fee does the protocol take?</h3>
+            <p data-i18n="faq4_text">This brochure presents the protocol fee as 10% of interest. It is framed as the core service commission for the lending venue.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="final-cta" data-reveal>
+          <div>
+            <h2 data-i18n="final_title">Ready to launch the app?</h2>
+            <p data-i18n="final_text">Open the live interface, connect your wallet, browse listings, or put your NFT collateral to work.</p>
+          </div>
+          <a class="cta" href="https://pawn.holypepe.xyz" target="_blank" rel="noreferrer" data-i18n="final_cta">Open Pawn Protocol</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <div data-i18n="footer_text">Pawn Protocol — NFT-backed lending brochure page</div>
+      <div class="footer-links">
+        <a href="https://t.me/smargelet" target="_blank" rel="noreferrer">Telegram</a>
+        <a href="https://turquoise-wrong-caribou-710.mypinata.cloud/ipfs/bafkreigbzrkulfvzghvjlg2erjxkfqdqs3f5gs4nire7w6ayt3gfopbtqi" target="_blank" rel="noreferrer" data-i18n="footer_collections">Allowed collections</a>
+        <a href="https://pawn.holypepe.xyz" target="_blank" rel="noreferrer">pawn.holypepe.xyz</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('[data-reveal]').forEach((el) => observer.observe(el));
+
+    document.querySelectorAll('a[href^="#"]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        const id = link.getAttribute('href');
+        if (!id || id === '#') return;
+        const target = document.querySelector(id);
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    const translations = {
+      en: {
+        nav_problem: 'Problem', nav_how: 'How it works', nav_resources: 'Resources', nav_fees: 'Fees', nav_faq: 'FAQ', launch_app: 'Launch App',
+        eyebrow: 'NFT-backed lending on TON',
+        hero_title: 'Unlock liquidity. Keep your NFT upside.',
+        hero_text: 'Pawn Protocol lets NFT holders borrow against their collateral instead of selling into weakness. Borrowers post an NFT into on-chain escrow, set terms, receive lender funding, and reclaim the asset after repayment. Lenders deploy capital into short-duration, collateral-backed positions with transparent settlement logic.',
+        hero_cta_primary: 'Go to pawn.holypepe.xyz', hero_cta_secondary: 'View fee model',
+        point1_title: 'Escrowed collateral', point1_text: 'NFTs are locked in protocol escrow during the loan lifecycle.',
+        point2_title: 'Borrower-set terms', point2_text: 'Create listings with principal, max repayment, duration, and interest mode.',
+        point3_title: 'Offer-driven funding', point3_text: 'Fund directly or negotiate through lender offers with expiry windows.',
+        borrowers_title: 'For borrowers', borrowers_text: 'Monetize NFT inventory without exiting the collection. Use your asset as collateral, keep upside exposure, and regain ownership after repayment.',
+        lenders_title: 'For lenders', lenders_text: 'Access on-chain, NFT-collateralized loans with borrower-defined or offer-driven terms, visible payoff logic, and overdue liquidation rules.',
+        risk_title: 'Risk controls', risk_text: 'Collection allowlisting, offer expiry, blocked listing cancellation when offers are still pending, and explicit repay / liquidation flows help reduce coordination risk.',
+        pill1: 'Whitelisted collections', pill2: 'Offer expiry', pill3: 'Repay or liquidate',
+        problem_title: 'What problem are we solving?', problem_intro: 'NFT holders often face a bad choice: sell a long-term asset to get short-term liquidity, or sit idle with locked capital. On the other side, lenders want structured yield opportunities with clearly defined collateral and transparent enforcement.',
+        problem1_title: 'Forced selling destroys upside', problem1_text: 'Borrowers should not have to dump rare assets just to free up working capital, manage treasury, or rotate into other opportunities.',
+        problem2_title: 'OTC deals are fragmented', problem2_text: 'Manual NFT loans are slow, trust-heavy, and operationally messy. Terms, collateral transfer, repayment, and default handling need standardization.',
+        problem3_title: 'Lenders need enforceable structure', problem3_text: 'Capital providers need on-chain escrow, explicit deadlines, and deterministic collateral outcomes when repayment does not happen.',
+        metric1_label: 'Borrowers', metric1_num: 'Keep', metric1_text: 'Exposure to NFT upside while drawing liquidity against the asset.',
+        metric2_label: 'Lenders', metric2_num: 'Earn', metric2_text: 'Yield through short-duration, collateral-backed loan positions.',
+        metric3_label: 'Protocol', metric3_num: 'Settle', metric3_text: 'Repayment, offer cancellation, and liquidation through transparent contract logic.',
+        metric4_label: 'Collections', metric4_num: 'Filter', metric4_text: 'Collection allowlisting helps restrict protocol scope to assets the market can underwrite.',
+        how_title: 'How Pawn Protocol works', how_intro: 'The flow is designed to be simple for users and explicit for markets: escrow first, financing second, repayment or liquidation after.',
+        step1_title: 'Deposit NFT into escrow', step1_text: 'The borrower transfers an NFT into protocol-controlled escrow, establishing the collateral position before the listing is funded.',
+        step2_title: 'Create a listing', step2_text: 'Borrowers define desired principal, repayment cap, loan duration, and pricing mode such as fixed or pro-rata interest.',
+        step3_title: 'Get funded', step3_text: 'Lenders can fund instantly or submit offers. Offers can expire, be accepted by the borrower, or be cancelled for refund by the lender.',
+        step4_title: 'Repay or liquidate', step4_text: 'On repayment, the borrower reclaims the NFT. If the loan goes overdue, the lender can trigger collateral liquidation and receive the asset.',
+        resources_title: 'Resources and community', resources_intro: 'Users should be able to verify collateral scope, follow updates, and jump into the app without hunting through separate posts or docs.',
+        resource1_title: 'Community / News Telegram channel', resource1_text: 'Follow protocol updates, product announcements, and community news in the official Telegram channel.',
+        resource2_title: 'Allowed collections', resource2_text: 'Review the current list of admitted NFT collections that can be used as protocol collateral.', open_collections: 'Open allowed collections list',
+        why_title: 'Why users choose it', why1_bold: 'Borrow without selling.', why1_text: 'NFT holders can access liquidity and still participate in future floor-price appreciation if they repay on time.',
+        why2_bold: 'Two-sided pricing discovery.', why2_text: 'Borrowers can publish terms, while lenders can either take them directly or submit custom offers.',
+        why3_bold: 'Visible loan lifecycle.', why3_text: 'Listings, loans, offers, payoff amounts, and collection-level signals can be surfaced via the protocol API.',
+        why4_bold: 'Operational guardrails.', why4_text: 'Pending offers block premature listing cancellation, and expired offers cannot be accepted.',
+        fees_tag: 'Protocol fees', fees_of_interest: 'of interest',
+        fees_note: 'The welcome-page pricing model presented here is a simple protocol take-rate: Pawn Protocol charges 10% of the interest generated on a loan, while principal remains separate from fee accounting.',
+        fees1_bold: 'Borrower economics:', fees1_text: 'borrower repays principal plus agreed interest according to loan terms.',
+        fees2_bold: 'Lender economics:', fees2_text: 'lender receives principal back plus net interest after protocol fee extraction.',
+        fees3_bold: 'Protocol economics:', fees3_text: 'the protocol retains a 10% commission on interest as the service fee.',
+        fees4_bold: 'No fluff:', fees4_text: 'the landing page positions the fee model in one line, without forcing users through hidden pricing layers.',
+        built_title: 'Built for a stricter lending flow', built_intro: 'The protocol design reflected in your current contract and indexer stack emphasizes clear state transitions, discoverability, and operational guardrails rather than vague peer-to-peer promises.',
+        built1_title: 'Offer expiry support', built1_text: 'Offers carry expiration timestamps, which prevents stale quotes from being accepted after market conditions change.',
+        built2_title: 'Collection allowlisting', built2_text: 'The protocol architecture supports admitted collections only, giving you tighter control over market scope and collateral quality.',
+        built3_title: 'Protocol data surface', built3_text: 'State, listings, loans, offers, NFT metadata, whitelist data, and collection floor data can all be surfaced through the API layer.',
+        faq_intro: 'Simple answers for first-time users landing on the protocol for the first time.',
+        faq1_title: 'Do I have to sell my NFT to get liquidity?', faq1_text: 'No. The core product proposition is NFT-backed borrowing. You lock collateral into escrow, receive funding if the listing is matched, and reclaim the asset after repayment.',
+        faq2_title: 'How does default work?', faq2_text: 'If a loan is overdue, the lender can liquidate and claim the escrowed NFT according to the contract flow.',
+        faq3_title: 'Can lenders negotiate terms?', faq3_text: 'Yes. The protocol supports direct funding and separate lender offers with custom principal, repayment, duration, and pricing mode.',
+        faq4_title: 'What fee does the protocol take?', faq4_text: 'This brochure presents the protocol fee as 10% of interest. It is framed as the core service commission for the lending venue.',
+        final_title: 'Ready to launch the app?', final_text: 'Open the live interface, connect your wallet, browse listings, or put your NFT collateral to work.', final_cta: 'Open Pawn Protocol',
+        footer_text: 'Pawn Protocol — NFT-backed lending brochure page', footer_collections: 'Allowed collections'
+      },
+      ru: {
+        nav_problem: 'Проблема', nav_how: 'Как это работает', nav_resources: 'Ресурсы', nav_fees: 'Комиссии', nav_faq: 'FAQ', launch_app: 'Открыть app',
+        eyebrow: 'NFT-займы на TON',
+        hero_title: 'Открой ликвидность. Сохрани upside своего NFT.',
+        hero_text: 'Pawn Protocol позволяет держателям NFT брать займ под залог, не продавая актив в плохой момент. Заёмщик отправляет NFT в ончейн-эскроу, задаёт условия, получает фондирование от кредитора и возвращает актив после погашения. Кредиторы размещают капитал в краткосрочные позиции с NFT-залогом и прозрачной логикой расчётов.',
+        hero_cta_primary: 'Перейти на pawn.holypepe.xyz', hero_cta_secondary: 'Посмотреть комиссии',
+        point1_title: 'Эскроу залога', point1_text: 'NFT блокируется в эскроу протокола на весь жизненный цикл займа.',
+        point2_title: 'Условия задаёт заёмщик', point2_text: 'Создавай листинг с principal, max repayment, сроком и моделью начисления процентов.',
+        point3_title: 'Фондирование через офферы', point3_text: 'Можно профондить сразу или торговаться через офферы кредиторов с дедлайном.',
+        borrowers_title: 'Для заёмщиков', borrowers_text: 'Получай ликвидность из NFT-портфеля, не выходя из коллекции. Используй актив как залог, сохраняй upside и возвращай владение после погашения.',
+        lenders_title: 'Для кредиторов', lenders_text: 'Доступ к ончейн-займам под NFT с условиями от заёмщика или через офферы, прозрачным payoff и правилами ликвидации overdue-позиций.',
+        risk_title: 'Контроль рисков', risk_text: 'Allowlist коллекций, expiry офферов, блокировка отмены листинга при активных офферах и явные сценарии repay / liquidation снижают координационные риски.',
+        pill1: 'Разрешённые коллекции', pill2: 'Срок жизни оффера', pill3: 'Погашение или ликвидация',
+        problem_title: 'Какую проблему мы решаем?', problem_intro: 'Держатели NFT часто стоят перед плохим выбором: продавать долгосрочный актив ради краткосрочной ликвидности или сидеть с замороженным капиталом. С другой стороны, кредиторам нужен структурированный доход с чётким залогом и прозрачным исполнением.',
+        problem1_title: 'Вынужденная продажа убивает upside', problem1_text: 'Заёмщик не должен сливать редкий актив только ради оборотного капитала, управления казной или ротации в новые возможности.',
+        problem2_title: 'OTC-сделки фрагментированы', problem2_text: 'Ручные NFT-займы медленные, требуют доверия и создают операционный хаос. Условия, передача залога, погашение и default должны быть стандартизированы.',
+        problem3_title: 'Кредиторам нужна исполнимая структура', problem3_text: 'Поставщикам капитала нужны ончейн-эскроу, жёсткие дедлайны и детерминированная судьба залога при непогашении.',
+        metric1_label: 'Заёмщики', metric1_num: 'Сохраняют', metric1_text: 'Экспозицию на рост NFT, одновременно получая ликвидность под залог актива.',
+        metric2_label: 'Кредиторы', metric2_num: 'Зарабатывают', metric2_text: 'Доход на краткосрочных позициях, обеспеченных NFT-залогом.',
+        metric3_label: 'Протокол', metric3_num: 'Исполняет', metric3_text: 'Погашение, отмену офферов и ликвидацию через прозрачную контрактную логику.',
+        metric4_label: 'Коллекции', metric4_num: 'Фильтрует', metric4_text: 'Allowlist коллекций ограничивает протокол активами, которые рынок способен адекватно оценить.',
+        how_title: 'Как работает Pawn Protocol', how_intro: 'Флоу сделан простым для пользователей и явным для рынка: сначала эскроу, потом финансирование, затем погашение или ликвидация.',
+        step1_title: 'Депозит NFT в эскроу', step1_text: 'Заёмщик переводит NFT в контролируемый протоколом эскроу, фиксируя залоговую позицию до получения фондирования.',
+        step2_title: 'Создание листинга', step2_text: 'Заёмщик задаёт желаемый principal, предел repayment, срок займа и модель ценообразования: fixed или pro-rata.',
+        step3_title: 'Получение фондирования', step3_text: 'Кредиторы могут профондить листинг сразу или отправить оффер. Оффер может истечь, быть принят заёмщиком или отменён кредитором с возвратом средств.',
+        step4_title: 'Погашение или ликвидация', step4_text: 'При погашении заёмщик возвращает себе NFT. Если займ просрочен, кредитор может инициировать ликвидацию и получить актив.',
+        resources_title: 'Ресурсы и комьюнити', resources_intro: 'Пользователь должен сразу видеть, какие коллекции разрешены, где читать новости и как перейти в приложение без поиска по отдельным постам.',
+        resource1_title: 'Telegram-канал сообщества / новостей', resource1_text: 'Следи за обновлениями протокола, анонсами продукта и новостями комьюнити в официальном Telegram-канале.',
+        resource2_title: 'Разрешённые коллекции', resource2_text: 'Проверь актуальный список NFT-коллекций, которые допускаются как залог в протоколе.', open_collections: 'Открыть список разрешённых коллекций',
+        why_title: 'Почему этим пользуются', why1_bold: 'Займ без продажи.', why1_text: 'Держатели NFT получают ликвидность и при этом сохраняют участие в будущем росте floor price, если вовремя погасят займ.',
+        why2_bold: 'Двусторонний прайсинг.', why2_text: 'Заёмщик публикует условия, а кредиторы могут либо принять их, либо прислать собственные офферы.',
+        why3_bold: 'Прозрачный lifecycle займа.', why3_text: 'Листинги, займы, офферы, payoff amounts и сигналы по коллекциям могут отображаться через API протокола.',
+        why4_bold: 'Операционные guardrails.', why4_text: 'Активные офферы блокируют преждевременную отмену листинга, а истёкшие офферы нельзя акцептить.',
+        fees_tag: 'Комиссии протокола', fees_of_interest: 'от процентов',
+        fees_note: 'В этой welcome page модель монетизации представлена просто: Pawn Protocol берёт 10% от процентов по займу, а principal учитывается отдельно от fee accounting.',
+        fees1_bold: 'Экономика заёмщика:', fees1_text: 'заёмщик возвращает principal плюс согласованные проценты согласно условиям займа.',
+        fees2_bold: 'Экономика кредитора:', fees2_text: 'кредитор получает principal обратно и чистый процентный доход за вычетом комиссии протокола.',
+        fees3_bold: 'Экономика протокола:', fees3_text: 'протокол удерживает 10% комиссии от процентов как плату за сервис.',
+        fees4_bold: 'Без воды:', fees4_text: 'лендинг показывает модель комиссий одной строкой, без скрытых уровней ценообразования.',
+        built_title: 'Построено для более жёсткого lending flow', built_intro: 'Текущая архитектура контракта и индексера делает ставку на чёткие state transitions, discoverability и операционные guardrails, а не на расплывчатые p2p-обещания.',
+        built1_title: 'Поддержка expiry офферов', built1_text: 'У офферов есть timestamp истечения, поэтому старые котировки нельзя принять после смены рынка.',
+        built2_title: 'Allowlist коллекций', built2_text: 'Архитектура протокола допускает только разрешённые коллекции, что даёт более жёсткий контроль над scope и качеством залога.',
+        built3_title: 'Data surface протокола', built3_text: 'Через API можно отдавать state, listings, loans, offers, NFT metadata, whitelist data и collection floor data.',
+        faq_intro: 'Простые ответы для пользователя, который впервые попал на страницу протокола.',
+        faq1_title: 'Нужно ли продавать NFT, чтобы получить ликвидность?', faq1_text: 'Нет. Базовое предложение продукта — займ под залог NFT. Ты блокируешь залог в эскроу, получаешь фондирование при мэтче и возвращаешь актив после погашения.',
+        faq2_title: 'Как работает default?', faq2_text: 'Если займ просрочен, кредитор может ликвидировать позицию и забрать NFT из эскроу согласно логике контракта.',
+        faq3_title: 'Могут ли кредиторы предлагать свои условия?', faq3_text: 'Да. Протокол поддерживает прямое фондирование и отдельные офферы кредиторов с кастомными principal, repayment, сроком и pricing mode.',
+        faq4_title: 'Какую комиссию берёт протокол?', faq4_text: 'В этой брошюре комиссия показана как 10% от процентов. Она подаётся как базовая сервисная комиссия площадки.',
+        final_title: 'Готов открыть приложение?', final_text: 'Открывай live-интерфейс, подключай кошелёк, смотри листинги или отправляй свой NFT-залог в работу.', final_cta: 'Открыть Pawn Protocol',
+        footer_text: 'Pawn Protocol — брошюра лендинга NFT-backed lending', footer_collections: 'Разрешённые коллекции'
+      },
+      zh: {
+        nav_problem: '问题', nav_how: '运作方式', nav_resources: '资源', nav_fees: '费用', nav_faq: '常见问题', launch_app: '打开应用',
+        eyebrow: 'TON 上的 NFT 抵押借贷',
+        hero_title: '释放流动性，同时保留 NFT 上行空间。',
+        hero_text: 'Pawn Protocol 允许 NFT 持有者以抵押方式借款，而不必在弱势市场中卖出资产。借款人将 NFT 存入链上托管，设置条款，获得出资，并在还款后取回资产。出资人则可以把资本配置到短周期、NFT 抵押支持的头寸中，整个结算逻辑透明可见。',
+        hero_cta_primary: '前往 pawn.holypepe.xyz', hero_cta_secondary: '查看费用模型',
+        point1_title: '托管抵押品', point1_text: 'NFT 在贷款生命周期内锁定在协议托管中。',
+        point2_title: '借款人自定义条款', point2_text: '创建 listing，设置本金、最高还款额、期限和计息方式。',
+        point3_title: '由报价驱动的融资', point3_text: '既可以直接出资，也可以通过带到期时间的 lender offers 进行议价。',
+        borrowers_title: '面向借款人', borrowers_text: '无需退出收藏即可释放 NFT 库存价值。将资产作为抵押，保留上行敞口，并在还款后重新获得所有权。',
+        lenders_title: '面向出资人', lenders_text: '进入链上 NFT 抵押贷款市场，支持借款人设定条款或报价驱动模式，并具有清晰的 payoff 逻辑与逾期清算规则。',
+        risk_title: '风险控制', risk_text: '白名单集合、报价到期、存在待处理报价时禁止取消 listing，以及明确的还款 / 清算流程，有助于降低协作风险。',
+        pill1: '白名单集合', pill2: '报价到期', pill3: '还款或清算',
+        problem_title: '我们解决什么问题？', problem_intro: 'NFT 持有者常常面临糟糕的选择：为了短期流动性卖掉长期资产，或者让资本一直被锁住。另一方面，出资人需要具有明确抵押物和透明执行机制的结构化收益机会。',
+        problem1_title: '被迫卖出会损失上行空间', problem1_text: '借款人不应该为了周转资金、金库管理或机会轮动，被迫抛售稀有资产。',
+        problem2_title: 'OTC 借贷过于碎片化', problem2_text: '手动 NFT 借贷缓慢、依赖信任且操作混乱。条款、抵押转移、还款与违约处理都需要标准化。',
+        problem3_title: '出资人需要可执行的结构', problem3_text: '资本提供者需要链上托管、明确时限，以及在未还款时对抵押物有确定性的处置结果。',
+        metric1_label: '借款人', metric1_num: '保留', metric1_text: '在获得流动性的同时继续持有 NFT 上行敞口。',
+        metric2_label: '出资人', metric2_num: '赚取', metric2_text: '通过短周期、NFT 抵押支持的贷款头寸获取收益。',
+        metric3_label: '协议', metric3_num: '结算', metric3_text: '通过透明的合约逻辑处理还款、报价取消和清算。',
+        metric4_label: '集合', metric4_num: '筛选', metric4_text: '集合白名单机制将协议范围限制在市场可承保的资产内。',
+        how_title: 'Pawn Protocol 如何运作', how_intro: '流程对用户足够简单，对市场足够明确：先托管，再融资，最后还款或清算。',
+        step1_title: '将 NFT 存入托管', step1_text: '借款人先将 NFT 转入协议控制的托管地址，在资金到位前建立抵押头寸。',
+        step2_title: '创建 listing', step2_text: '借款人设定期望本金、最高还款额、贷款期限以及 fixed 或 pro-rata 等定价方式。',
+        step3_title: '获得资金', step3_text: '出资人可以直接提供资金，也可以提交报价。报价可以过期、被借款人接受，或由出资人取消并退款。',
+        step4_title: '还款或清算', step4_text: '还款后，借款人取回 NFT；若贷款逾期，出资人可以触发清算并获得该资产。',
+        resources_title: '资源与社区', resources_intro: '用户应当能够直接核验可用抵押集合、关注更新动态，并快速进入应用，而不是到处翻找帖子或文档。',
+        resource1_title: '社区 / 新闻 Telegram 频道', resource1_text: '在官方 Telegram 频道关注协议更新、产品公告和社区动态。',
+        resource2_title: '允许的集合', resource2_text: '查看当前允许作为协议抵押品的 NFT 集合列表。', open_collections: '打开允许集合列表',
+        why_title: '用户为什么选择它', why1_bold: '借款而非卖出。', why1_text: 'NFT 持有者可以获得流动性，同时在按时还款的前提下继续参与未来地板价上涨。',
+        why2_bold: '双边价格发现。', why2_text: '借款人可以发布条款，出资人既可以直接接受，也可以提交自定义报价。',
+        why3_bold: '可见的贷款生命周期。', why3_text: 'Listings、loans、offers、payoff amounts 以及集合层面的信号都可以通过协议 API 展示。',
+        why4_bold: '操作护栏。', why4_text: '待处理报价会阻止过早取消 listing，而已过期报价不能被接受。',
+        fees_tag: '协议费用', fees_of_interest: '利息的 10%',
+        fees_note: '在这份欢迎页中，费用模型被简化为协议抽成：Pawn Protocol 收取贷款利息的 10%，本金与费用会分别核算。',
+        fees1_bold: '借款人经济模型：', fees1_text: '借款人按贷款条款偿还本金和约定利息。',
+        fees2_bold: '出资人经济模型：', fees2_text: '出资人收回本金，并获得扣除协议费用后的净利息。',
+        fees3_bold: '协议经济模型：', fees3_text: '协议保留利息的 10% 作为服务费。',
+        fees4_bold: '没有花哨包装：', fees4_text: '落地页用一行话说明费用模型，而不是把用户带进隐藏的复杂收费层级。',
+        built_title: '为更严格的借贷流程而构建', built_intro: '你当前的合约与索引器架构强调清晰的状态迁移、可发现性和操作护栏，而不是模糊的点对点承诺。',
+        built1_title: '支持报价到期', built1_text: '报价带有到期时间戳，防止市场变化后旧报价仍被接受。',
+        built2_title: '集合白名单', built2_text: '协议只支持被允许的集合，从而更严格地控制市场范围和抵押品质量。',
+        built3_title: '协议数据层', built3_text: '状态、listings、loans、offers、NFT metadata、whitelist data 以及 collection floor data 都可以通过 API 暴露。',
+        faq_intro: '面向首次访问协议页面用户的简明回答。',
+        faq1_title: '为了获得流动性，我必须卖掉 NFT 吗？', faq1_text: '不需要。核心产品就是 NFT 抵押借款。你把抵押品锁进托管，匹配成功后获得资金，并在还款后取回资产。',
+        faq2_title: '违约如何处理？', faq2_text: '若贷款逾期，出资人可以按照合约流程清算并领取托管中的 NFT。',
+        faq3_title: '出资人可以协商条款吗？', faq3_text: '可以。协议支持直接出资，也支持带有自定义本金、还款额、期限和定价模式的独立报价。',
+        faq4_title: '协议收取多少费用？', faq4_text: '这份页面将协议费用表述为利息的 10%，作为平台提供借贷服务的核心佣金。',
+        final_title: '准备好打开应用了吗？', final_text: '打开实时界面，连接钱包，浏览 listings，或让你的 NFT 抵押品开始工作。', final_cta: '打开 Pawn Protocol',
+        footer_text: 'Pawn Protocol — NFT 抵押借贷宣传页', footer_collections: '允许的集合'
+      }
+    };
+
+    const defaultLang = localStorage.getItem('pawn-lang') || 'en';
+
+    function setLang(lang) {
+      const dict = translations[lang] || translations.en;
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.querySelectorAll('.lang-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.lang === lang));
+      localStorage.setItem('pawn-lang', lang);
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setLang(btn.dataset.lang));
+    });
+
+    setLang(defaultLang);
+  </script>
+</body>
+</html>
